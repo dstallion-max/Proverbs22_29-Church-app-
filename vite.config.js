@@ -27,7 +27,7 @@ export default defineConfig({
         short_name: 'Hephzibah',
         description: 'Church App for RCCG Hephzibah Chapel',
         theme_color: '#1e3a8a',
-        background_color: '#fdfaf3',
+        background_color: '#ffffff',
         display: 'standalone',
         orientation: 'portrait',
         start_url: '/',

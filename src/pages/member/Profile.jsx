@@ -2,16 +2,17 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowLeft, Settings, Mail, Phone, AtSign, MessageCircle, Calendar,
-  ShieldCheck, X, Moon, Sun, LogOut, UserCog, Smartphone, Code2,
+  ShieldCheck, Moon, Sun, LogOut, UserCog, Smartphone, Code2,
   ChevronRight, Copy, Users, Bell, Award
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
+import BottomSheet from '../../components/common/BottomSheet';
 
 export default function Profile() {
   const navigate = useNavigate();
   const { isDark, toggleTheme } = useTheme();
-  const { profile, user, logout } = useAuth();
+  const { profile, logout } = useAuth();
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   if (!profile) {
@@ -194,81 +195,60 @@ export default function Profile() {
 
       <div className="h-6" />
 
-      {settingsOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center">
-          <div
-            className="absolute inset-0 backdrop-blur-sm"
-            style={{ background: 'rgba(0,0,0,0.5)' }}
-            onClick={() => setSettingsOpen(false)}
-          />
-          <div
-            className="relative w-full max-w-md rounded-t-3xl p-5 safe-bottom anim-slide-up"
-            style={{ background: 'var(--bg-soft)' }}
-          >
-            <div className="w-12 h-1 rounded-full mx-auto mb-4" style={{ background: 'var(--text-dim)' }} />
+      <BottomSheet
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        title="Settings"
+        footerClassName="sheet-footer--bordered"
+        footer={
+          <button onClick={handleLogout} className="w-full flex items-center gap-3 py-3">
+            <LogOut size={18} style={{ color: 'var(--danger)' }} />
+            <span className="text-sm font-medium" style={{ color: 'var(--danger)' }}>Logout</span>
+          </button>
+        }
+      >
+        <SettingsRow icon={UserCog} label="Developer" value="Hephzibah youth" />
+        <SettingsRow icon={Smartphone} label="App Version" value="1.0.2" />
+        <SettingsRow icon={Code2} label="Design By" value="Victor Marke" />
 
-            <div className="flex items-center justify-between mb-5">
-              <h3 className="text-lg font-semibold" style={{ color: 'var(--text)' }}>Settings</h3>
-              <button
-                onClick={() => setSettingsOpen(false)}
-                className="w-8 h-8 rounded-full flex items-center justify-center"
-                style={{ background: 'var(--card)' }}
-              >
-                <X size={16} style={{ color: 'var(--text)' }} />
-              </button>
-            </div>
+        <div className="my-4" style={{ borderTop: '1px solid var(--border)' }} />
 
-            <SettingsRow icon={UserCog} label="Developer" value="Hephzibah youth" />
-            <SettingsRow icon={Smartphone} label="App Version" value="1.0.2" />
-            <SettingsRow icon={Code2} label="Design By" value="Victor Marke" />
-
-            <div className="my-4" style={{ borderTop: '1px solid var(--border)' }} />
-
-            <button
-              onClick={toggleTheme}
-              className="w-full flex items-center justify-between py-4"
+        <button
+          onClick={toggleTheme}
+          className="w-full flex items-center justify-between py-4"
+        >
+          <div className="flex items-center gap-3">
+            <div
+              className="w-9 h-9 rounded-xl flex items-center justify-center"
+              style={{ background: 'var(--accent-soft)' }}
             >
-              <div className="flex items-center gap-3">
-                <div
-                  className="w-9 h-9 rounded-xl flex items-center justify-center"
-                  style={{ background: 'var(--accent-soft)' }}
-                >
-                  {isDark ? (
-                    <Moon size={18} style={{ color: 'var(--accent)' }} />
-                  ) : (
-                    <Sun size={18} style={{ color: 'var(--accent)' }} />
-                  )}
-                </div>
-                <div className="text-left">
-                  <p className="text-sm font-medium" style={{ color: 'var(--text)' }}>
-                    {isDark ? 'Dark Mode' : 'Light Mode'}
-                  </p>
-                  <p className="text-xs" style={{ color: 'var(--text-dim)' }}>Tap to switch</p>
-                </div>
-              </div>
-              <div
-                className="w-12 h-7 rounded-full relative transition-all"
-                style={{
-                  background: isDark ? 'var(--accent)' : 'var(--card-soft)',
-                  border: '1px solid var(--border)'
-                }}
-              >
-                <span
-                  className="absolute top-0.5 w-6 h-6 rounded-full bg-white shadow transition-all"
-                  style={{ left: isDark ? '22px' : '2px' }}
-                />
-              </div>
-            </button>
-
-            <div className="my-2" style={{ borderTop: '1px solid var(--border)' }} />
-
-            <button onClick={handleLogout} className="w-full flex items-center gap-3 py-4">
-              <LogOut size={18} style={{ color: 'var(--danger)' }} />
-              <span className="text-sm font-medium" style={{ color: 'var(--danger)' }}>Logout</span>
-            </button>
+              {isDark ? (
+                <Moon size={18} style={{ color: 'var(--accent)' }} />
+              ) : (
+                <Sun size={18} style={{ color: 'var(--accent)' }} />
+              )}
+            </div>
+            <div className="text-left">
+              <p className="text-sm font-medium" style={{ color: 'var(--text)' }}>
+                {isDark ? 'Dark Mode' : 'Light Mode'}
+              </p>
+              <p className="text-xs" style={{ color: 'var(--text-dim)' }}>Tap to switch</p>
+            </div>
           </div>
-        </div>
-      )}
+          <div
+            className="w-12 h-7 rounded-full relative transition-all"
+            style={{
+              background: isDark ? 'var(--accent)' : 'var(--card-soft)',
+              border: '1px solid var(--border)'
+            }}
+          >
+            <span
+              className="absolute top-0.5 w-6 h-6 rounded-full bg-white shadow transition-all"
+              style={{ left: isDark ? '22px' : '2px' }}
+            />
+          </div>
+        </button>
+      </BottomSheet>
     </div>
   );
 }
@@ -328,7 +308,7 @@ function RoleCard({ title, subtitle, onClick }) {
 
 function SettingsRow({ icon: Icon, label, value }) {
   return (
-    <div className="flex items-center justify-between py-3">
+    <div className="flex items-center justify-between py-2.5">
       <div className="flex items-center gap-3">
         <Icon size={18} style={{ color: 'var(--text-muted)' }} />
         <span className="text-sm" style={{ color: 'var(--text)' }}>{label}</span>

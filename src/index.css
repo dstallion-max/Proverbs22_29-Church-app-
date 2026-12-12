@@ -13,7 +13,11 @@
 
 @keyframes fadeUp {
   from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
+  /* End on `none`, not an identity transform. `animation-fill-mode: both`
+     keeps the final keyframe applied, and a non-none transform makes the
+     element a containing block for `position: fixed` children — which
+     breaks bottom sheets rendered inside animated pages. */
+  to { opacity: 1; transform: none; }
 }
 
 @keyframes glow {
@@ -28,12 +32,43 @@
 
 @keyframes slideUp {
   from { transform: translateY(100%); }
-  to { transform: translateY(0); }
+  /* Same reasoning as fadeUp: finish on `none` so a completed sheet is not
+     left with an identity transform that would make it a containing block
+     for fixed-position descendants. */
+  to { transform: none; }
 }
 
 @keyframes scaleIn {
   from { opacity: 0; transform: scale(0.95); }
   to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes caretBlink {
+  0%, 45% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* Legacy helper classes used across the app. */
+.anim-fade-up { animation: fadeUp 0.5s ease-out both; }
+.anim-slide-up { animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.anim-scale-in { animation: scaleIn 0.25s ease-out both; }
+
+.typing-caret {
+  display: inline-block;
+  margin-left: 1px;
+  animation: caretBlink 0.9s step-end infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-fade-up,
+  .anim-slide-up,
+  .anim-scale-in {
+    animation: none;
+  }
+
+  .typing-caret {
+    display: none;
+  }
 }
 
 /* =========================================
@@ -80,22 +115,16 @@
 }
 
 .light {
-  /* LIGHT MODE */
-  --bg: #f5f7fb;
+  /* LIGHT MODE — pure white surfaces with subtle grey structure */
+  --bg: #ffffff;
   --bg-soft: #ffffff;
   --card: #ffffff;
-  --card-soft: #f1f4fa;
-  --border: #e2e6f0;
-  --border-soft: #edf0f7;
-    
-  /* --nav-bg: #ffffff;
-  --nav-active-bg: #2563eb;
-  --nav-active-glow: rgba(37, 99, 235, 0.25);
-  --nav-text: #8b94b8;
-  --nav-text-active: #ffffff; */
+  --card-soft: #f8fafc;
+  --border: #e5e7eb;
+  --border-soft: #eef1f5;
 
-   --nav-bg: #ffffff;
-  --nav-surface: #f5f7fb;
+  --nav-bg: #ffffff;
+  --nav-surface: #ffffff;
   --nav-icon: #0a0e1f;
   --nav-active-bg: #2563eb;
   --nav-active-icon: #ffffff;
@@ -189,3 +218,106 @@ html, body {
 }
 
 .glow-ring { box-shadow: var(--shadow-glow); }
+
+/* Keep form fields pure white in light mode, even where components
+   set a soft surface colour inline. Dark mode is untouched. */
+.light input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.light textarea,
+.light select {
+  background-color: #ffffff !important;
+}
+
+/* =========================================
+   BOTTOM SHEET
+   A single, viewport-anchored layout shared by every bottom sheet.
+   The panel is a flex column with three managed regions:
+     header (fixed) / body (grows + scrolls) / footer (fixed).
+   ========================================= */
+
+.sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  /* Dynamic viewport height: mobile browser chrome (url bar / toolbar)
+     is excluded, so the sheet is never anchored below the visible area.
+     The vh line is the fallback for browsers without dvh support. */
+  height: 100vh;
+  height: 100dvh;
+}
+
+.sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.sheet-panel {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 28rem; /* max-w-md */
+  /* Height is driven by the space available to the viewport, never a hard
+     pixel value. Content shorter than this shrinks the panel naturally. */
+  max-height: 92vh;
+  max-height: 92dvh;
+  overflow: hidden; /* rounded corners clip, the body scrolls instead */
+  border-radius: 1.5rem 1.5rem 0 0;
+  background: var(--bg-soft);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  animation: slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.sheet-handle-row {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  padding: 0.75rem 0 0.5rem;
+}
+
+.sheet-handle {
+  width: 3rem;
+  height: 0.25rem;
+  border-radius: 9999px;
+  background: var(--text-dim);
+}
+
+.sheet-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0 1.25rem 0.75rem;
+}
+
+.sheet-body {
+  flex: 1 1 auto;
+  /* min-height: 0 is what allows this flex child to shrink below its
+     content height so overflow-y can actually take over. */
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 1.25rem 1.25rem;
+}
+
+.sheet-footer {
+  flex: 0 0 auto;
+  padding: 0.75rem 1.25rem 1.25rem;
+  background: var(--bg-soft);
+}
+
+.sheet-footer--bordered {
+  border-top: 1px solid var(--border);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-panel { animation: none; }
+}
