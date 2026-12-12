@@ -67,7 +67,7 @@ export default function Sidebar() {
             className="font-display text-sm leading-tight"
             style={{ color: 'var(--text)' }}
           >
-            Heghizbah Chapel
+            Hephzibah Chapel
           </p>
           <p
             className="text-[10px] tracking-widest uppercase"

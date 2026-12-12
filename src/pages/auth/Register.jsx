@@ -115,7 +115,7 @@ export default function Register() {
             <img src="/icons/Rccg_logo.png" alt="RCCG Hephzibah Chapel" className="w-14 h-14" />
           </div>
           <h1 className="font-display text-2xl mt-4 text-center" style={{ color: 'var(--text)' }}>
-            {step === 'form' ? 'Join Heghizbah' : 'Verify Phone'}
+            {step === 'form' ? 'Join Hephzibah' : 'Verify Phone'}
           </h1>
           <p className="text-[10px] tracking-[0.3em] uppercase mt-1" style={{ color: 'var(--gold)' }}>
             {step === 'form' ? 'RCCG' : `Code sent to ${form.phone}`}

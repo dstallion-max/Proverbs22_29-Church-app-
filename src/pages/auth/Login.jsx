@@ -58,7 +58,7 @@ export default function Login() {
             <img src="/icons/Rccg_logo.png" alt="RCCG Hephzibah Chapel" className="w-16 h-16" />
           </div>
           <h1 className="font-display text-2xl mt-4 text-center" style={{ color: 'var(--text)' }}>
-            Heghizbah Chapel
+            Hephzibah Chapel
           </h1>
           <p className="text-[10px] tracking-[0.3em] uppercase mt-1" style={{ color: 'var(--gold)' }}>
             RCCG · Welcome Home

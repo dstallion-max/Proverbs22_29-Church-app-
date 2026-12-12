@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 
 const STATUS_MESSAGES = [
-  'Connecting to Heghizbah...',
+  'Connecting to Hephzibah...',
   'Checking your session...',
   'Preparing your journey...',
   'Almost ready...'

@@ -88,7 +88,7 @@ app.use(express.json({ limit: '1mb' }));
 
 // Health check
 app.get('/', (req, res) => {
-  res.send('Heghizbah SMS Hook is running');
+  res.send('Hephzibah SMS Hook is running');
 });
 
 // Env check (no secrets exposed)
